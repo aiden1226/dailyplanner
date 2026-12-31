@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily planner</title>
+<meta name="claude:search" content="A daily planner with an overview dashboard, a weekly progress chart, three top priorities, an hourly schedule, a to-do list and notes. A clean single-page day organizer that saves in the browser.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f4;--ink:#14213d;--mute:#5b6478;--line:#c5ccd8;--now:#ffd23f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111a2e;--ink:#e8ecf4;--mute:#9aa5bd;--line:#34415e;--now:#7a6112}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111a2e;--ink:#e8ecf4;--mute:#9aa5bd;--line:#34415e;--now:#7a6112}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Source Serif 4',Georgia,serif}
+main{max-width:860px;margin:auto;padding:20px 16px 40px}
+header{border-bottom:3px solid var(--ink);padding-bottom:12px}
+h1{margin:0;font-size:clamp(2.2rem,10vw,4rem);font-weight:600;line-height:1.1}
+#date{color:var(--mute);margin:4px 0 12px}
+button,input,textarea{font:inherit;color:inherit;background:none}
+button{border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+h2{font-size:1.05rem;margin:28px 0 4px}
+.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+input[type=text]{flex:1;min-width:0;border:0;padding:9px 4px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.done input[type=text]{text-decoration:line-through;color:var(--mute)}
+.time{width:52px;color:var(--mute);font-variant-numeric:tabular-nums}
+.now{background:var(--now);color:var(--ink)}.now .time{color:var(--ink);font-weight:700}
+textarea{width:100%;min-height:140px;border:1px solid var(--line);border-radius:4px;padding:10px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+#intro{font-size:1.15rem;margin:16px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{border:1px solid var(--line);border-radius:4px;padding:10px;color:var(--mute);font-size:.9rem}
+.stats b{display:block;color:var(--ink);font-size:1.8rem;font-variant-numeric:tabular-nums}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#week button{padding:6px 0;font-size:.8rem}
+#week i{display:flex;align-items:flex-end;height:64px;margin:0 8px 4px;background:var(--line)}
+#week u{width:100%;background:var(--ink)}
+#week [aria-current]{border:2px solid var(--ink)}
+.cols{display:grid;gap:0 32px}
+@media(min-width:700px){.cols{grid-template-columns:1fr 1fr}}
+#splash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);font-size:clamp(2.6rem,12vw,5rem);font-weight:600;cursor:pointer;animation:leave .6s 2.2s forwards}
+#splash span{animation:rise .9s both}
+#splash span::after{content:'';display:block;height:4px;margin-top:8px;background:var(--now);transform-origin:left;animation:draw .9s .7s both}
+header,#intro,main>section,.cols>section{animation:rise .6s 2.3s both}
+#intro{animation-delay:2.4s}main>section{animation-delay:2.5s}.cols>section{animation-delay:2.6s}
+#week u{animation:grow .8s 2.8s both;transform-origin:bottom}
+.booted #week u{animation:none}
+input:checked{animation:pop .3s}
+button{transition:transform .15s}button:active{transform:scale(.94)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes draw{from{transform:scaleX(0)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes pop{50%{transform:scale(1.35)}}
+@keyframes leave{to{opacity:0;visibility:hidden}}
+.row{animation:slide .45s calc(2.7s + var(--i,0)*40ms) both;transition:padding .2s,box-shadow .2s}
+.booted .row{animation-delay:calc(var(--i,0)*25ms)}
+.row:nth-child(2){--i:1}.row:nth-child(3){--i:2}.row:nth-child(4){--i:3}.row:nth-child(5){--i:4}.row:nth-child(6){--i:5}.row:nth-child(n+7){--i:6}
+.row:focus-within{padding-left:8px;box-shadow:inset 3px 0 var(--ink)}
+.row.now{animation:slide .45s 2.9s both,glow 2.4s 3.4s ease-in-out infinite}
+.row input[type=text]{transition:color .3s}
+.stats div,textarea{transition:transform .25s,box-shadow .25s}
+.stats div:hover{transform:translateY(-4px);box-shadow:0 6px 0 var(--line)}
+textarea:focus{box-shadow:0 0 0 4px var(--line)}
+button:hover{transform:translateY(-2px)}
+#week u{transition:height .5s}
+h2{animation:slide .6s 2.6s both}
+#day,#date{animation:slide .5s both}
+#splash span{letter-spacing:.01em}
+@keyframes slide{from{opacity:0;transform:translateX(-18px)}}
+@keyframes glow{50%{box-shadow:0 0 14px var(--now)}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}#splash{animation-delay:1.2s!important}}
+</style>
+</head>
+<body>
+<div id="splash" onclick="this.remove()"><span>Hello Aiden</span></div>
+<main>
+<header>
+<h1 id="day"></h1>
+<p id="date"></p>
+<button id="prev">Previous day</button> <button id="today">Today</button> <button id="next">Next day</button>
+</header>
+<p id="intro"></p>
+<section aria-label="Overview"><h2>Overview</h2><div class="stats" id="stats"></div>
+<h2>Your week</h2><div id="week"></div></section>
+<div class="cols">
+<section><h2>Schedule</h2><div id="hours"></div></section>
+<section>
+<h2>Top 3 priorities</h2><div id="top"></div>
+<h2>To do</h2><div id="todo"></div><p><button id="add">Add task</button></p>
+<h2>Notes</h2><textarea id="notes" aria-label="Notes"></textarea>
+</section>
+</div>
+<p id="warn" role="status"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let cur=new Date(),data;
+const key=(d=cur)=>`planner:${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const filled=a=>a.filter(x=>x.t&&x.t.trim());
+function stats(){
+  const top=filled(data.top),todo=filled(data.todo),booked=filled(Object.values(data.hours)).length;
+  const n=a=>a.filter(x=>x.d).length;
+  $('stats').innerHTML=`<div><b>${n(top)}/${top.length}</b>priorities done</div><div><b>${n(todo)}/${todo.length}</b>tasks done</div><div><b>${booked}</b>hours planned</div>`;
+  const left=top.length+todo.length-n(top)-n(todo),h=new Date().getHours();
+  $('intro').textContent=`Good ${h<12?'morning':h<18?'afternoon':'evening'}. `+(!top.length&&!todo.length?'Start by writing down the one thing that matters most.':left?`You have ${left} ${left===1?'item':'items'} left on this day.`:'Everything on this day’s list is done.');
+  const mon=new Date(cur);mon.setDate(cur.getDate()-(cur.getDay()+6)%7);
+  $('week').replaceChildren(...Array.from({length:7},(_,i)=>{
+    const d=new Date(mon);d.setDate(mon.getDate()+i);
+    let v=key(d)===key()?data:null;
+    if(!v)try{v=JSON.parse(localStorage.getItem(key(d)))}catch(e){}
+    const all=v?filled([...v.top,...v.todo]):[],pct=all.length?Math.round(n(all)/all.length*100):0;
+    const b=document.createElement('button'),name=d.toLocaleDateString(undefined,{weekday:'short'});
+    b.innerHTML=`<i><u style="height:${pct}%"></u></i>${name}`;
+    b.setAttribute('aria-label',`${name}: ${pct}% done`);
+    if(key(d)===key())b.setAttribute('aria-current','date');
+    b.onclick=()=>{cur=d;load()};
+    return b;
+  }));
+}
+function save(){try{localStorage.setItem(key(),JSON.stringify(data))}catch(e){$('warn').textContent='This browser isn’t saving your entries. Copy anything you want to keep.'}stats()}
+function load(){
+  data=null;
+  try{data=JSON.parse(localStorage.getItem(key()))}catch(e){}
+  data=data||{hours:{},top:[{},{},{}],todo:[{},{},{}],notes:''};
+  render();
+}
+function row(item,label,check,time){
+  const d=document.createElement('div');d.className='row'+(item.d?' done':'');
+  if(time){const s=document.createElement('span');s.className='time';s.textContent=time;d.append(s)}
+  if(check){const c=document.createElement('input');c.type='checkbox';c.checked=!!item.d;c.setAttribute('aria-label','Done: '+label);c.onchange=()=>{item.d=c.checked;d.classList.toggle('done',c.checked);save()};d.append(c)}
+  const t=document.createElement('input');t.type='text';t.value=item.t||'';t.setAttribute('aria-label',label);t.oninput=()=>{item.t=t.value;save()};d.append(t);
+  return d;
+}
+function render(){
+  for(const id of ['day','date']){const e=$(id);e.style.animation='none';void e.offsetWidth;e.style.animation=''}
+  $('day').textContent=cur.toLocaleDateString(undefined,{weekday:'long'});
+  $('date').textContent=cur.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+  const now=new Date(),isToday=now.toDateString()===cur.toDateString();
+  $('hours').replaceChildren(...Array.from({length:17},(_,i)=>{
+    const h=i+6,item=data.hours[h]=data.hours[h]||{},label=`${h%12||12} ${h<12?'am':'pm'}`;
+    const r=row(item,label,false,label);
+    if(isToday&&now.getHours()===h)r.classList.add('now');
+    return r;
+  }));
+  $('top').replaceChildren(...data.top.map((x,i)=>row(x,'Priority '+(i+1),true)));
+  $('todo').replaceChildren(...data.todo.map((x,i)=>row(x,'Task '+(i+1),true)));
+  $('notes').value=data.notes;
+  stats();
+}
+$('notes').oninput=e=>{data.notes=e.target.value;save()};
+$('add').onclick=()=>{data.todo.push({});save();render();$('todo').lastChild.querySelector('[type=text]').focus()};
+$('prev').onclick=()=>{cur.setDate(cur.getDate()-1);load()};
+$('next').onclick=()=>{cur.setDate(cur.getDate()+1);load()};
+$('today').onclick=()=>{cur=new Date();load()};
+load();
+setTimeout(()=>document.body.classList.add('booted'),3800);
+</script>
+</body>
+</html>
